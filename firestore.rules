@@ -1,0 +1,792 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isVerifiedOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isStrMax(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isNonEmptyStrMax(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isStrListMax(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is string);
+    }
+
+    function isMapListMax(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is map);
+    }
+
+    // --- Entity Validation Blueprints (Anti-Update-Gap) ---
+    function isValidStudentProfile(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'fullName', 'college', 'academicYear',
+          'experienceLevel', 'availability', 'onboardingCompleted',
+          'profileViews', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'fullName', 'photoURL', 'college', 'branch', 'academicYear',
+          'location', 'bio', 'skills', 'interests', 'experienceLevel',
+          'preferredRole', 'collaborationType', 'availability',
+          'githubUsername', 'linkedinUrl', 'portfolioUrl', 'achievements',
+          'portfolioProjects', 'onboardingCompleted', 'profileViews',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && isNonEmptyStrMax(data.fullName, 100)
+        && (!('photoURL' in data) || isStrMax(data.photoURL, 1000))
+        && isStrMax(data.college, 120)
+        && (!('branch' in data) || isStrMax(data.branch, 120))
+        && data.academicYear in ['1st Year', '2nd Year', '3rd Year', '4th Year', 'Postgraduate']
+        && (!('location' in data) || isStrMax(data.location, 120))
+        && (!('bio' in data) || isStrMax(data.bio, 600))
+        && (!('skills' in data) || isStrListMax(data.skills, 25))
+        && (!('interests' in data) || isStrListMax(data.interests, 15))
+        && data.experienceLevel in ['Beginner', 'Intermediate', 'Advanced']
+        && (!('preferredRole' in data) || isStrMax(data.preferredRole, 80))
+        && (!('collaborationType' in data) || isStrMax(data.collaborationType, 80))
+        && data.availability in ['Available', 'In a Team', 'Busy']
+        && (!('githubUsername' in data) || isStrMax(data.githubUsername, 60))
+        && (!('linkedinUrl' in data) || isStrMax(data.linkedinUrl, 300))
+        && (!('portfolioUrl' in data) || isStrMax(data.portfolioUrl, 300))
+        && (!('achievements' in data) || isStrListMax(data.achievements, 10))
+        && (!('portfolioProjects' in data) || isMapListMax(data.portfolioProjects, 10))
+        && data.onboardingCompleted is bool
+        && data.profileViews is int && data.profileViews >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateAccount(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'email', 'emailNotifications',
+          'inviteNotifications', 'messageNotifications', 'updatedAt'
+        ])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && isStrMax(data.email, 200)
+        && (!('emailNotifications' in data) || data.emailNotifications is bool)
+        && (!('inviteNotifications' in data) || data.inviteNotifications is bool)
+        && (!('messageNotifications' in data) || data.messageNotifications is bool)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data, projectId) {
+      return data.keys().hasAll([
+          'projectId', 'ownerId', 'ownerName', 'title', 'description',
+          'category', 'requiredSkills', 'maxTeamSize', 'currentMemberCount',
+          'openPositionsCount', 'status', 'memberIds', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'projectId', 'ownerId', 'ownerName', 'ownerAvatar', 'ownerCollege',
+          'title', 'description', 'objectives', 'expectedOutcome', 'category',
+          'coverImage', 'requiredSkills', 'openRoles', 'experienceLevel',
+          'duration', 'projectType', 'maxTeamSize', 'currentMemberCount',
+          'openPositionsCount', 'deadline', 'status', 'visibility',
+          'memberIds', 'timeline', 'createdAt', 'updatedAt'
+        ])
+        && data.projectId == projectId
+        && isValidId(data.projectId)
+        && isValidId(data.ownerId)
+        && isNonEmptyStrMax(data.ownerName, 100)
+        && (!('ownerAvatar' in data) || isStrMax(data.ownerAvatar, 1000))
+        && (!('ownerCollege' in data) || isStrMax(data.ownerCollege, 120))
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 2000
+        && (!('objectives' in data) || isStrMax(data.objectives, 600))
+        && (!('expectedOutcome' in data) || isStrMax(data.expectedOutcome, 600))
+        && isNonEmptyStrMax(data.category, 60)
+        && (!('coverImage' in data) || isStrMax(data.coverImage, 1000))
+        && isStrListMax(data.requiredSkills, 15)
+        && (!('openRoles' in data) || isMapListMax(data.openRoles, 10))
+        && (!('experienceLevel' in data) || data.experienceLevel in ['Beginner', 'Intermediate', 'Advanced'])
+        && (!('duration' in data) || isStrMax(data.duration, 80))
+        && (!('projectType' in data) || isStrMax(data.projectType, 80))
+        && data.maxTeamSize is int && data.maxTeamSize >= 2 && data.maxTeamSize <= 10
+        && data.currentMemberCount is int && data.currentMemberCount >= 1 && data.currentMemberCount <= data.maxTeamSize
+        && data.openPositionsCount is int && data.openPositionsCount >= 0 && data.openPositionsCount <= data.maxTeamSize
+        && (!('deadline' in data) || isStrMax(data.deadline, 40))
+        && data.status in ['Draft', 'Published', 'Completed', 'Closed']
+        && (!('visibility' in data) || data.visibility in ['Public', 'CollegeOnly'])
+        && isStrListMax(data.memberIds, 10)
+        && data.memberIds.size() >= 1
+        && (!('timeline' in data) || isMapListMax(data.timeline, 10))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTeam(data, teamId) {
+      return data.keys().hasAll([
+          'teamId', 'projectId', 'projectName', 'ownerId',
+          'memberIds', 'members', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'teamId', 'projectId', 'projectName', 'projectCover',
+          'projectDescription', 'ownerId', 'ownerName', 'memberIds',
+          'members', 'progress', 'milestonesTotal', 'completedTasks',
+          'pendingTasks', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.teamId == teamId
+        && isValidId(data.teamId)
+        && data.projectId == teamId
+        && isValidId(data.projectId)
+        && isNonEmptyStrMax(data.projectName, 120)
+        && (!('projectCover' in data) || isStrMax(data.projectCover, 1000))
+        && (!('projectDescription' in data) || isStrMax(data.projectDescription, 600))
+        && isValidId(data.ownerId)
+        && (!('ownerName' in data) || isStrMax(data.ownerName, 100))
+        && isStrListMax(data.memberIds, 10)
+        && data.memberIds.size() >= 1
+        && isMapListMax(data.members, 10)
+        && data.members.size() >= 1
+        && (!('progress' in data) || (data.progress is int && data.progress >= 0 && data.progress <= 100))
+        && (!('milestonesTotal' in data) || (data.milestonesTotal is int && data.milestonesTotal >= 0 && data.milestonesTotal <= 100))
+        && (!('completedTasks' in data) || (data.completedTasks is int && data.completedTasks >= 0 && data.completedTasks <= 500))
+        && (!('pendingTasks' in data) || (data.pendingTasks is int && data.pendingTasks >= 0 && data.pendingTasks <= 500))
+        && data.status in ['Active', 'Completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvitation(data, invitationId) {
+      return data.keys().hasAll([
+          'invitationId', 'senderId', 'receiverId', 'projectId',
+          'projectName', 'proposedRole', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'invitationId', 'senderId', 'senderName', 'senderAvatar',
+          'receiverId', 'receiverName', 'receiverAvatar', 'projectId',
+          'projectName', 'projectDescription', 'proposedRole', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.invitationId == invitationId
+        && isValidId(data.invitationId)
+        && isValidId(data.senderId)
+        && (!('senderName' in data) || isStrMax(data.senderName, 100))
+        && (!('senderAvatar' in data) || isStrMax(data.senderAvatar, 1000))
+        && isValidId(data.receiverId)
+        && (!('receiverName' in data) || isStrMax(data.receiverName, 100))
+        && (!('receiverAvatar' in data) || isStrMax(data.receiverAvatar, 1000))
+        && isValidId(data.projectId)
+        && isNonEmptyStrMax(data.projectName, 120)
+        && (!('projectDescription' in data) || isStrMax(data.projectDescription, 500))
+        && isNonEmptyStrMax(data.proposedRole, 80)
+        && (!('message' in data) || isStrMax(data.message, 600))
+        && data.status in ['Pending', 'Accepted', 'Rejected', 'Cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApplication(data, applicationId) {
+      return data.keys().hasAll([
+          'applicationId', 'applicantId', 'projectId', 'projectName',
+          'ownerId', 'desiredRole', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'applicationId', 'applicantId', 'applicantName', 'applicantAvatar',
+          'applicantSkills', 'projectId', 'projectName', 'ownerId',
+          'desiredRole', 'message', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.applicationId == applicationId
+        && isValidId(data.applicationId)
+        && isValidId(data.applicantId)
+        && (!('applicantName' in data) || isStrMax(data.applicantName, 100))
+        && (!('applicantAvatar' in data) || isStrMax(data.applicantAvatar, 1000))
+        && (!('applicantSkills' in data) || isStrListMax(data.applicantSkills, 15))
+        && isValidId(data.projectId)
+        && isNonEmptyStrMax(data.projectName, 120)
+        && isValidId(data.ownerId)
+        && isNonEmptyStrMax(data.desiredRole, 80)
+        && (!('message' in data) || isStrMax(data.message, 600))
+        && data.status in ['Pending', 'Accepted', 'Rejected', 'Withdrawn']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data, conversationId) {
+      return data.keys().hasAll([
+          'conversationId', 'participantIds', 'conversationType',
+          'title', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'conversationId', 'participantIds', 'participantMeta',
+          'conversationType', 'projectId', 'title', 'lastMessage',
+          'lastMessageAt', 'createdAt', 'updatedAt'
+        ])
+        && data.conversationId == conversationId
+        && isValidId(data.conversationId)
+        && isStrListMax(data.participantIds, 10)
+        && data.participantIds.size() >= 1
+        && (!('participantMeta' in data) || isMapListMax(data.participantMeta, 10))
+        && data.conversationType in ['direct', 'project']
+        && (!('projectId' in data) || isValidId(data.projectId))
+        && isNonEmptyStrMax(data.title, 120)
+        && (!('lastMessage' in data) || isStrMax(data.lastMessage, 500))
+        && (!('lastMessageAt' in data) || data.lastMessageAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data, conversationId, messageId) {
+      return data.keys().hasAll([
+          'messageId', 'conversationId', 'senderId', 'senderName',
+          'text', 'readBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'messageId', 'conversationId', 'senderId', 'senderName',
+          'senderAvatar', 'text', 'readBy', 'createdAt'
+        ])
+        && data.messageId == messageId
+        && isValidId(data.messageId)
+        && data.conversationId == conversationId
+        && isValidId(data.conversationId)
+        && isValidId(data.senderId)
+        && isNonEmptyStrMax(data.senderName, 100)
+        && (!('senderAvatar' in data) || isStrMax(data.senderAvatar, 1000))
+        && isNonEmptyStrMax(data.text, 2000)
+        && isStrListMax(data.readBy, 10)
+        && data.readBy.size() >= 1
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data, notificationId) {
+      return data.keys().hasAll([
+          'notificationId', 'userId', 'actorId', 'title',
+          'message', 'type', 'isRead', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'notificationId', 'userId', 'actorId', 'title',
+          'message', 'type', 'relatedId', 'isRead', 'createdAt'
+        ])
+        && data.notificationId == notificationId
+        && isValidId(data.notificationId)
+        && isValidId(data.userId)
+        && isValidId(data.actorId)
+        && isNonEmptyStrMax(data.title, 140)
+        && isNonEmptyStrMax(data.message, 500)
+        && data.type in [
+          'invitation', 'invitation_accepted', 'invitation_rejected',
+          'application', 'application_accepted', 'application_rejected',
+          'message', 'project_update'
+        ]
+        && (!('relatedId' in data) || isStrMax(data.relatedId, 128))
+        && data.isRead is bool
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Public Student Profiles (Zero PII stored here)
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid);
+      allow list: if isSignedIn() && existing().availability in ['Available', 'In a Team', 'Busy'];
+      allow create: if isVerifiedOwner(uid)
+        && isValidId(uid)
+        && isValidStudentProfile(incoming(), uid)
+        && incoming().profileViews == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(uid)
+        && isValidStudentProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && (
+          // Action: Owner profile edit
+          (
+            isVerifiedOwner(uid)
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'photoURL', 'college', 'branch', 'academicYear',
+              'location', 'bio', 'skills', 'interests', 'experienceLevel',
+              'preferredRole', 'collaborationType', 'availability',
+              'githubUsername', 'linkedinUrl', 'portfolioUrl', 'achievements',
+              'portfolioProjects', 'onboardingCompleted', 'updatedAt'
+            ])
+          ) ||
+          // Action: Peer increments profile view counter by +1
+          (
+            request.auth.uid != uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['profileViews'])
+            && incoming().profileViews == existing().profileViews + 1
+          )
+        );
+      allow delete: if false;
+
+      // 2. Private Account PII (Strict Owner-Only Isolation)
+      match /private/account {
+        allow get: if isOwner(uid) && isValidId(uid);
+        allow list: if false;
+        allow create: if isVerifiedOwner(uid)
+          && isValidId(uid)
+          && isValidPrivateAccount(incoming(), uid)
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(uid)
+          && isValidId(uid)
+          && isValidPrivateAccount(incoming(), uid)
+          && incoming().uid == existing().uid
+          && incoming().email == existing().email
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'emailNotifications', 'inviteNotifications',
+            'messageNotifications', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+    }
+
+    // 3. Projects
+    match /projects/{projectId} {
+      allow get: if isSignedIn() && isValidId(projectId) && (
+        resource == null
+        || existing().status == 'Published'
+        || existing().ownerId == request.auth.uid
+        || request.auth.uid in existing().memberIds
+      );
+      allow list: if isSignedIn() && (
+        existing().status == 'Published'
+        || existing().ownerId == request.auth.uid
+        || request.auth.uid in existing().memberIds
+      );
+      allow create: if isVerified()
+        && isValidId(projectId)
+        && isValidProject(incoming(), projectId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().memberIds == [request.auth.uid]
+        && incoming().currentMemberCount == 1
+        && incoming().openPositionsCount == incoming().maxTeamSize - 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/teams/$(projectId));
+      allow update: if isVerified()
+        && isValidId(projectId)
+        && isValidProject(incoming(), projectId)
+        && incoming().projectId == existing().projectId
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Owner edits project details
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'objectives', 'expectedOutcome', 'category',
+              'coverImage', 'requiredSkills', 'openRoles', 'experienceLevel',
+              'duration', 'projectType', 'deadline', 'status', 'visibility',
+              'timeline', 'updatedAt'
+            ])
+          ) ||
+          // Action: Owner updates membership (accepting application or removing member)
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'memberIds', 'currentMemberCount', 'openPositionsCount', 'updatedAt'
+            ])
+            && incoming().currentMemberCount == incoming().memberIds.size()
+            && incoming().currentMemberCount <= existing().maxTeamSize
+            && incoming().openPositionsCount == existing().maxTeamSize - incoming().currentMemberCount
+          ) ||
+          // Action: Invited student atomically joins upon accepting pending invitation
+          (
+            existing().ownerId != request.auth.uid
+            && !(request.auth.uid in existing().memberIds)
+            && (request.auth.uid in incoming().memberIds)
+            && incoming().memberIds.size() == existing().memberIds.size() + 1
+            && incoming().currentMemberCount == incoming().memberIds.size()
+            && incoming().currentMemberCount <= existing().maxTeamSize
+            && incoming().openPositionsCount == existing().maxTeamSize - incoming().currentMemberCount
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'memberIds', 'currentMemberCount', 'openPositionsCount', 'updatedAt'
+            ])
+            && exists(/databases/$(database)/documents/invitations/$(projectId + '_' + request.auth.uid))
+            && get(/databases/$(database)/documents/invitations/$(projectId + '_' + request.auth.uid)).data.status == 'Pending'
+            && getAfter(/databases/$(database)/documents/invitations/$(projectId + '_' + request.auth.uid)).data.status == 'Accepted'
+          ) ||
+          // Action: Non-owner team member voluntarily leaves project (atomically synced with team)
+          (
+            existing().ownerId != request.auth.uid
+            && (request.auth.uid in existing().memberIds)
+            && !(request.auth.uid in incoming().memberIds)
+            && incoming().memberIds.size() == existing().memberIds.size() - 1
+            && incoming().currentMemberCount == incoming().memberIds.size()
+            && incoming().openPositionsCount == existing().maxTeamSize - incoming().currentMemberCount
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'memberIds', 'currentMemberCount', 'openPositionsCount', 'updatedAt'
+            ])
+            && !(request.auth.uid in getAfter(/databases/$(database)/documents/teams/$(projectId)).data.memberIds)
+          )
+        );
+      allow delete: if isVerified()
+        && isValidId(projectId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // 4. Teams (1-to-1 with Projects)
+    match /teams/{teamId} {
+      allow get: if isSignedIn() && isValidId(teamId) && (
+        resource == null
+        || existing().ownerId == request.auth.uid
+        || request.auth.uid in existing().memberIds
+        || (
+          exists(/databases/$(database)/documents/invitations/$(teamId + '_' + request.auth.uid))
+          && get(/databases/$(database)/documents/invitations/$(teamId + '_' + request.auth.uid)).data.status == 'Pending'
+        )
+      );
+      allow list: if isSignedIn() && (
+        existing().ownerId == request.auth.uid
+        || request.auth.uid in existing().memberIds
+      );
+      allow create: if isVerified()
+        && isValidId(teamId)
+        && isValidTeam(incoming(), teamId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().memberIds == [request.auth.uid]
+        && incoming().members.size() == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/projects/$(teamId))
+        && getAfter(/databases/$(database)/documents/projects/$(teamId)).data.ownerId == request.auth.uid;
+      allow update: if isVerified()
+        && isValidId(teamId)
+        && isValidTeam(incoming(), teamId)
+        && incoming().teamId == existing().teamId
+        && incoming().projectId == existing().projectId
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Owner updates team progress & status
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'progress', 'milestonesTotal', 'completedTasks',
+              'pendingTasks', 'status', 'updatedAt'
+            ])
+          ) ||
+          // Action: Owner updates member roles
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['members', 'updatedAt'])
+          ) ||
+          // Action: Owner adds applicant or removes member
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['memberIds', 'members', 'updatedAt'])
+            && incoming().memberIds.size() == incoming().members.size()
+          ) ||
+          // Action: Invited student atomically joins team upon accepting pending invitation
+          (
+            existing().ownerId != request.auth.uid
+            && !(request.auth.uid in existing().memberIds)
+            && (request.auth.uid in incoming().memberIds)
+            && incoming().memberIds.size() == existing().memberIds.size() + 1
+            && incoming().members.size() == existing().members.size() + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['memberIds', 'members', 'updatedAt'])
+            && exists(/databases/$(database)/documents/invitations/$(teamId + '_' + request.auth.uid))
+            && get(/databases/$(database)/documents/invitations/$(teamId + '_' + request.auth.uid)).data.status == 'Pending'
+            && getAfter(/databases/$(database)/documents/invitations/$(teamId + '_' + request.auth.uid)).data.status == 'Accepted'
+          ) ||
+          // Action: Non-owner team member voluntarily leaves team
+          (
+            existing().ownerId != request.auth.uid
+            && (request.auth.uid in existing().memberIds)
+            && !(request.auth.uid in incoming().memberIds)
+            && incoming().memberIds.size() == existing().memberIds.size() - 1
+            && incoming().members.size() == existing().members.size() - 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['memberIds', 'members', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerified()
+        && isValidId(teamId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // 5. Invitations (Terminal State Locked)
+    match /invitations/{invitationId} {
+      allow get: if isSignedIn() && isValidId(invitationId) && (
+        existing().senderId == request.auth.uid
+        || existing().receiverId == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        existing().senderId == request.auth.uid
+        || existing().receiverId == request.auth.uid
+      );
+      allow create: if isVerified()
+        && isValidId(invitationId)
+        && isValidInvitation(incoming(), invitationId)
+        && incoming().senderId == request.auth.uid
+        && incoming().receiverId != request.auth.uid
+        && incoming().status == 'Pending'
+        && invitationId == incoming().projectId + '_' + incoming().receiverId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/projects/$(incoming().projectId))
+        && get(/databases/$(database)/documents/projects/$(incoming().projectId)).data.ownerId == request.auth.uid
+        && exists(/databases/$(database)/documents/users/$(incoming().receiverId));
+      allow update: if isVerified()
+        && isValidId(invitationId)
+        && isValidInvitation(incoming(), invitationId)
+        && existing().status == 'Pending'
+        && incoming().invitationId == existing().invitationId
+        && incoming().senderId == existing().senderId
+        && incoming().receiverId == existing().receiverId
+        && incoming().projectId == existing().projectId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Receiver accepts (atomically synchronized with project membership)
+          (
+            existing().receiverId == request.auth.uid
+            && incoming().status == 'Accepted'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && request.auth.uid in getAfter(/databases/$(database)/documents/projects/$(existing().projectId)).data.memberIds
+          ) ||
+          // Action: Receiver rejects
+          (
+            existing().receiverId == request.auth.uid
+            && incoming().status == 'Rejected'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Action: Sender cancels pending invitation
+          (
+            existing().senderId == request.auth.uid
+            && incoming().status == 'Cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // 6. Applications (Terminal State Locked)
+    match /applications/{applicationId} {
+      allow get: if isSignedIn() && isValidId(applicationId) && (
+        resource == null
+        || existing().applicantId == request.auth.uid
+        || existing().ownerId == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        existing().applicantId == request.auth.uid
+        || existing().ownerId == request.auth.uid
+      );
+      allow create: if isVerified()
+        && isValidId(applicationId)
+        && isValidApplication(incoming(), applicationId)
+        && incoming().applicantId == request.auth.uid
+        && incoming().ownerId != request.auth.uid
+        && incoming().status == 'Pending'
+        && applicationId == incoming().projectId + '_' + request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/projects/$(incoming().projectId))
+        && get(/databases/$(database)/documents/projects/$(incoming().projectId)).data.ownerId == incoming().ownerId
+        && get(/databases/$(database)/documents/projects/$(incoming().projectId)).data.status == 'Published';
+      allow update: if isVerified()
+        && isValidId(applicationId)
+        && isValidApplication(incoming(), applicationId)
+        && existing().status == 'Pending'
+        && incoming().applicationId == existing().applicationId
+        && incoming().applicantId == existing().applicantId
+        && incoming().ownerId == existing().ownerId
+        && incoming().projectId == existing().projectId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Project owner accepts (atomically synchronized with project membership)
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().status == 'Accepted'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && existing().applicantId in getAfter(/databases/$(database)/documents/projects/$(existing().projectId)).data.memberIds
+          ) ||
+          // Action: Project owner rejects
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().status == 'Rejected'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Action: Applicant withdraws pending application
+          (
+            existing().applicantId == request.auth.uid
+            && incoming().status == 'Withdrawn'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // 7. Conversations & 8. Messages (Master Gate Relational Sync)
+    match /conversations/{conversationId} {
+      function isParticipant() {
+        return isSignedIn()
+          && exists(/databases/$(database)/documents/conversations/$(conversationId))
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds;
+      }
+
+      allow get: if isSignedIn() && isValidId(conversationId) && (
+        resource == null
+        || request.auth.uid in existing().participantIds
+        || (
+          existing().conversationType == 'project'
+          && 'projectId' in existing()
+          && exists(/databases/$(database)/documents/invitations/$(existing().projectId + '_' + request.auth.uid))
+          && get(/databases/$(database)/documents/invitations/$(existing().projectId + '_' + request.auth.uid)).data.status == 'Pending'
+        )
+      );
+      allow list: if isSignedIn() && (request.auth.uid in existing().participantIds);
+      allow create: if isVerified()
+        && isValidId(conversationId)
+        && isValidConversation(incoming(), conversationId)
+        && (request.auth.uid in incoming().participantIds)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().lastMessageAt == request.time
+        && (
+          (
+            incoming().conversationType == 'direct'
+            && incoming().participantIds.size() == 2
+            && incoming().participantIds[0] != incoming().participantIds[1]
+            && isValidId(incoming().participantIds[0])
+            && isValidId(incoming().participantIds[1])
+          ) ||
+          (
+            incoming().conversationType == 'project'
+            && 'projectId' in incoming()
+            && isValidId(incoming().projectId)
+            && conversationId == 'team_' + incoming().projectId
+            && existsAfter(/databases/$(database)/documents/projects/$(incoming().projectId))
+            && getAfter(/databases/$(database)/documents/projects/$(incoming().projectId)).data.ownerId == request.auth.uid
+          )
+        );
+      allow update: if isVerified()
+        && isValidId(conversationId)
+        && isValidConversation(incoming(), conversationId)
+        && incoming().conversationId == existing().conversationId
+        && incoming().conversationType == existing().conversationType
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().lastMessageAt == request.time
+        && (
+          // Action: Participant sends message and updates preview
+          (
+            (request.auth.uid in existing().participantIds)
+            && incoming().participantIds == existing().participantIds
+            && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastMessageAt', 'updatedAt'])
+          ) ||
+          // Action: Project owner adds accepted applicant to project group chat
+          (
+            existing().conversationType == 'project'
+            && 'projectId' in existing()
+            && (request.auth.uid in existing().participantIds)
+            && exists(/databases/$(database)/documents/projects/$(existing().projectId))
+            && get(/databases/$(database)/documents/projects/$(existing().projectId)).data.ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'participantIds', 'participantMeta', 'lastMessage', 'lastMessageAt', 'updatedAt'
+            ])
+          ) ||
+          // Action: Invited student atomically joins project group chat upon accepting pending invitation
+          (
+            existing().conversationType == 'project'
+            && 'projectId' in existing()
+            && !(request.auth.uid in existing().participantIds)
+            && (request.auth.uid in incoming().participantIds)
+            && incoming().participantIds.size() == existing().participantIds.size() + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'participantIds', 'participantMeta', 'lastMessage', 'lastMessageAt', 'updatedAt'
+            ])
+            && exists(/databases/$(database)/documents/invitations/$(existing().projectId + '_' + request.auth.uid))
+            && get(/databases/$(database)/documents/invitations/$(existing().projectId + '_' + request.auth.uid)).data.status == 'Pending'
+            && getAfter(/databases/$(database)/documents/invitations/$(existing().projectId + '_' + request.auth.uid)).data.status == 'Accepted'
+          ) ||
+          // Action: Non-owner participant leaves project group chat
+          (
+            existing().conversationType == 'project'
+            && 'projectId' in existing()
+            && (request.auth.uid in existing().participantIds)
+            && !(request.auth.uid in incoming().participantIds)
+            && incoming().participantIds.size() == existing().participantIds.size() - 1
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'participantIds', 'participantMeta', 'lastMessage', 'lastMessageAt', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(conversationId) && isValidId(messageId) && isParticipant();
+        allow list: if isSignedIn() && isValidId(conversationId) && existing().conversationId == conversationId && isParticipant();
+        allow create: if isVerified()
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && isValidMessage(incoming(), conversationId, messageId)
+          && incoming().senderId == request.auth.uid
+          && incoming().readBy == [request.auth.uid]
+          && incoming().createdAt == request.time
+          && isParticipant();
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+
+    // 9. Notifications
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(notificationId)
+        && isValidNotification(incoming(), notificationId)
+        && incoming().actorId == request.auth.uid
+        && incoming().isRead == false
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(incoming().userId));
+      allow update: if isVerified()
+        && isValidId(notificationId)
+        && isValidNotification(incoming(), notificationId)
+        && existing().userId == request.auth.uid
+        && existing().isRead == false
+        && incoming().isRead == true
+        && incoming().notificationId == existing().notificationId
+        && incoming().userId == existing().userId
+        && incoming().actorId == existing().actorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+      allow delete: if isVerified() && isValidId(notificationId) && existing().userId == request.auth.uid;
+    }
+  }
+}

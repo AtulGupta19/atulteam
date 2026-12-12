@@ -1,0 +1,6 @@
+{
+  "name": "TeamFinder",
+  "description": "Student collaboration and AI-powered teammate discovery platform for hackathons, startups, and research projects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

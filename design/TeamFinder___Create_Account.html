@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — TeamFinder</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="377f72ebf9c04ad5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4338CA',
+        'primary-container': '#EEF2FF',
+        'on-primary-container': '#312E81',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#EFF6FF',
+        'on-secondary-container': '#1E40AF',
+        'accent': '#7C3AED',
+        'on-accent': '#FFFFFF',
+        'accent-container': '#F5F3FF',
+        'on-accent-container': '#5B21B6',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'text-secondary': '#64748B',
+        'border': '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+        'warning': '#F59E0B',
+        'on-warning': '#0F172A',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEE2E2',
+        'on-danger-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.025em', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-background font-body antialiased overflow-x-hidden">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Panel -->
+    <div class="lg:col-span-5 bg-primary-container p-gutter-lg lg:p-12 flex flex-col justify-between gap-gutter-xl border-b lg:border-b-0 lg:border-r border-border">
+      <a href="../landing-page/LandingPage.html" class="flex items-center gap-2.5 self-start">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+          <i data-lucide="users" class="w-5 h-5"></i>
+        </div>
+        <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">TeamFinder</span>
+      </a>
+
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="rounded-lg overflow-hidden border border-border bg-surface shadow-sm p-3">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD3oOcW1cF4o-R1Gy_JoCus6wsbL6Y3TiXfRFXILNgk0ejqCAQNcxg5QwPuwxhi_AazWNc-MoWUedBqCpZPTlMDn7ciSGrjEcOhLCE0yUOQUEcyIgK_0NC25oa6MJksL4SU81_jMRXe37T_8t55Bdjtxezeq_5RtwcRUfcuMc79uXS-moDsCz6t8urU29InAP1idvD9ChVJHh5KheryMDC6Pj87-6IxUE12-2W9Rl9v7C67IIBy5YqPkDEvfA" alt="Student builders collaborating" class="w-full aspect-[4/3] object-cover rounded-md" data-stitch-original-src="017c0733b93831bb===../../images/auth_illustration.jpg">
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Join the TeamFinder Community</h1>
+          <p class="text-body-md text-on-primary-container mt-2" data-design-text-token="body-md">Connect with 12,480+ developers, designers, and innovators across 165+ colleges.</p>
+        </div>
+      </div>
+
+      <p class="text-body-sm text-on-primary-container" data-design-text-token="body-sm">Takes less than 2 minutes to set up your technical profile.</p>
+    </div>
+
+    <!-- Right Registration Form -->
+    <main class="lg:col-span-7 bg-surface flex items-center justify-center p-gutter-lg sm:p-12">
+      <div class="w-full max-w-lg flex flex-col gap-gutter-lg">
+        <div>
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Create your student account</h2>
+          <p class="text-body-md text-text-secondary mt-1" data-design-text-token="body-md">Start finding teammates for hackathons, startups, and research.</p>
+        </div>
+
+        <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-2.5 px-gutter-lg py-2.5 rounded bg-surface text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change">
+          <i data-lucide="chrome" class="w-4 h-4 text-secondary"></i>
+          <span data-design-text-token="label-lg">Sign up with Google</span>
+        </button>
+
+        <div class="relative flex items-center justify-center">
+          <div class="border-t border-border w-full"></div>
+          <span class="bg-surface px-3 text-body-sm text-text-secondary shrink-0" data-design-text-token="body-sm">or register with email</span>
+          <div class="border-t border-border w-full"></div>
+        </div>
+
+        <form class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-1.5 sm:col-span-2">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Full Name</span>
+            <input type="text" placeholder="Rahul Verma" class="w-full rounded border border-border bg-surface px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-text-secondary focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-1.5 sm:col-span-2">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Email Address</span>
+            <input type="email" placeholder="rahul.verma@iitb.ac.in" class="w-full rounded border border-border bg-surface px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-text-secondary focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">College Name</span>
+            <input type="text" placeholder="IIT Bombay" class="w-full rounded border border-border bg-surface px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-text-secondary focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Academic Year</span>
+            <select class="w-full rounded border border-border bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option selected>3rd Year</option>
+              <option>4th Year</option>
+              <option>Postgraduate</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Password</span>
+            <input type="password" placeholder="Create password" class="w-full rounded border border-border bg-surface px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-text-secondary focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Confirm Password</span>
+            <input type="password" placeholder="Repeat password" class="w-full rounded border border-border bg-surface px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-text-secondary focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+          </label>
+
+          <label class="sm:col-span-2 flex items-start gap-2.5 text-body-sm text-text-secondary cursor-pointer pt-1">
+            <input type="checkbox" checked class="mt-0.5 rounded border-border text-primary focus:ring-primary">
+            <span data-design-text-token="body-sm">I agree to the <a href="#" class="text-primary hover:underline">Terms and Conditions</a> and <a href="#" class="text-primary hover:underline">Privacy Policy</a>.</span>
+          </label>
+
+          <a href="../onboarding-wizard/OnboardingWizard.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="sm:col-span-2 w-full inline-flex items-center justify-center px-gutter-lg py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shadow-sm mt-1">
+            <span data-design-text-token="label-lg">Create Account</span>
+          </a>
+        </form>
+
+        <p class="text-center text-body-md text-text-secondary" data-design-text-token="body-md">
+          Already have an account?
+          <a href="../auth-login/Login.html" class="text-label-lg text-primary hover:text-primary-hover ml-1">Login</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create New Project — TeamFinder</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="377f72ebf9c04ad5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4338CA',
+        'primary-container': '#EEF2FF',
+        'on-primary-container': '#312E81',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#EFF6FF',
+        'on-secondary-container': '#1E40AF',
+        'accent': '#7C3AED',
+        'on-accent': '#FFFFFF',
+        'accent-container': '#F5F3FF',
+        'on-accent-container': '#5B21B6',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'text-secondary': '#64748B',
+        'border': '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+        'warning': '#F59E0B',
+        'on-warning': '#0F172A',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEE2E2',
+        'on-danger-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.025em', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-background font-body antialiased overflow-x-hidden">
+  <div class="min-h-screen flex">
+    <aside class="hidden md:flex md:w-64 shrink-0 bg-surface border-r border-border flex-col justify-between min-h-screen sticky top-0">
+      <div class="flex flex-col">
+        <div class="h-16 px-gutter-lg flex items-center border-b border-border"><a href="../landing-page/LandingPage.html" class="flex items-center gap-2.5"><div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></div><span class="font-headline text-title-md text-on-surface">TeamFinder</span></a></div>
+        <nav class="p-gutter-md flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:bg-surface-subtle"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="text-label-lg">Dashboard</span></a>
+          <a href="../discover-students/DiscoverStudents.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:bg-surface-subtle"><i data-lucide="user-search" class="w-4 h-4"></i><span class="text-label-lg">Discover Students</span></a>
+          <a href="../discover-projects/DiscoverProjects.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:bg-surface-subtle"><i data-lucide="compass" class="w-4 h-4"></i><span class="text-label-lg">Explore Projects</span></a>
+          <a href="../my-projects/MyProjects.html" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container"><i data-lucide="folder-kanban" class="w-4 h-4"></i><span class="text-label-lg">My Projects</span></a>
+          <a href="../my-teams/MyTeams.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:bg-surface-subtle"><i data-lucide="users-round" class="w-4 h-4"></i><span class="text-label-lg">My Teams</span></a>
+          <a href="../invitations/Invitations.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-text-secondary hover:bg-surface-subtle"><span class="flex items-center gap-3"><i data-lucide="mail-plus" class="w-4 h-4"></i><span class="text-label-lg">Invitations</span></span><span class="px-2 py-0.5 rounded-full bg-primary text-on-primary text-label-sm">5</span></a>
+          <a href="../messages/Messages.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-text-secondary hover:bg-surface-subtle"><span class="flex items-center gap-3"><i data-lucide="message-square" class="w-4 h-4"></i><span class="text-label-lg">Messages</span></span><span class="px-2 py-0.5 rounded-full bg-secondary text-on-secondary text-label-sm">2</span></a>
+          <a href="../ai-recommendations/AIRecommendations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:bg-surface-subtle"><i data-lucide="sparkles" class="w-4 h-4 text-accent"></i><span class="text-label-lg">AI Recommendations</span></a>
+          <a href="../student-profile/StudentProfile.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:bg-surface-subtle"><i data-lucide="user-circle" class="w-4 h-4"></i><span class="text-label-lg">My Profile</span></a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:bg-surface-subtle"><i data-lucide="settings" class="w-4 h-4"></i><span class="text-label-lg">Settings</span></a>
+        </nav>
+      </div>
+      <div class="p-gutter-md border-t border-border flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCiUGiVRkKBMGcs6bbh1JGzA6sPwwEXP40X2Or5b04qYQv3m2Z3kb1_BI9A9lTMaywondXX9XlgBwHFwx06QsNxVgVfodyOb-HjXd2hB3CY5FkbPXky_NnpESXNxH9qTji3wdoAiGcq1M57rhkLtknDVCMDYavvMLEhOVUi72A43m0s3lFrhdrJfXfdmnAwWnak_hRYPAz8PuV78fG8_vuFtLAXC-aPFm_kgQI63NYNgiSStbD_dA" alt="Rahul Verma" class="w-9 h-9 rounded-full object-cover border border-border" data-stitch-original-src="764c303611fec621===../../images/avatar_rahul.jpg"><div class="min-w-0"><p class="text-label-lg text-on-surface truncate">Rahul Verma</p><p class="text-body-sm text-text-secondary truncate">IIT Bombay</p></div></div>
+        <a href="../auth-login/Login.html" aria-label="Logout" class="p-2 rounded text-text-secondary hover:text-danger"><i data-lucide="log-out" class="w-4 h-4"></i></a>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-gutter-md lg:px-gutter-lg flex items-center justify-between">
+        <a href="../my-projects/MyProjects.html" class="inline-flex items-center gap-1.5 text-label-lg text-text-secondary hover:text-on-surface"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Back to My Projects</span></a>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCiUGiVRkKBMGcs6bbh1JGzA6sPwwEXP40X2Or5b04qYQv3m2Z3kb1_BI9A9lTMaywondXX9XlgBwHFwx06QsNxVgVfodyOb-HjXd2hB3CY5FkbPXky_NnpESXNxH9qTji3wdoAiGcq1M57rhkLtknDVCMDYavvMLEhOVUi72A43m0s3lFrhdrJfXfdmnAwWnak_hRYPAz8PuV78fG8_vuFtLAXC-aPFm_kgQI63NYNgiSStbD_dA" alt="Rahul Verma" class="w-9 h-9 rounded-full object-cover border border-border" data-stitch-original-src="764c303611fec621===../../images/avatar_rahul.jpg">
+      </header>
+
+      <main class="flex-1 p-gutter-md lg:p-gutter-xl max-w-4xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <div>
+          <h1 class="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">Bring Your Idea to Life</h1>
+          <p class="text-body-md text-text-secondary mt-1">Create your project and find the right people to build it.</p>
+        </div>
+
+        <form class="flex flex-col gap-gutter-lg">
+          <!-- Basic Info -->
+          <section class="bg-surface rounded-md border border-border p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg text-on-surface pb-2 border-b border-border">Basic Information</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-1.5 sm:col-span-2">
+                <span class="text-label-md text-on-surface">Project Name</span>
+                <input type="text" value="CampusPulse AI" class="rounded border border-border px-3.5 py-2.5 text-body-md">
+              </label>
+              <label class="flex flex-col gap-1.5 sm:col-span-2">
+                <span class="text-label-md text-on-surface">Project Description</span>
+                <textarea rows="3" class="rounded border border-border px-3.5 py-2.5 text-body-md">An intelligent campus event discovery and study-group matching platform built with React, Python, and Gemini API.</textarea>
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-label-md text-on-surface">Project Category</span>
+                <select class="rounded border border-border px-3.5 py-2.5 text-body-md"><option selected>AI/ML</option><option>Web Development</option><option>App Development</option><option>IoT</option></select>
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-label-md text-on-surface">Project Cover Image</span>
+                <div class="rounded border border-dashed border-border-strong bg-background px-3.5 py-2 text-body-sm text-text-secondary flex items-center justify-between">
+                  <span>project_cover_ai.jpg</span>
+                  <span class="text-primary font-semibold">Change</span>
+                </div>
+              </label>
+            </div>
+          </section>
+
+          <!-- Requirements & Team -->
+          <section class="bg-surface rounded-md border border-border p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg text-on-surface pb-2 border-b border-border">Project Requirements &amp; Team</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <label class="flex flex-col gap-1.5">
+                <span class="text-label-md text-on-surface">Preferred Experience</span>
+                <select class="rounded border border-border px-3 py-2 text-body-md"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select>
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-label-md text-on-surface">Project Duration</span>
+                <select class="rounded border border-border px-3 py-2 text-body-md"><option selected>4 Weeks (Hackathon)</option><option>1 Semester</option><option>Ongoing Startup</option></select>
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-label-md text-on-surface">Project Type</span>
+                <select class="rounded border border-border px-3 py-2 text-body-md"><option selected>Hackathon</option><option>Startup MVP</option><option>Research</option></select>
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-label-md text-on-surface">Total Team Size</span>
+                <input type="number" value="4" class="rounded border border-border px-3 py-2 text-body-md tabular-nums">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-label-md text-on-surface">Current Members</span>
+                <input type="number" value="3" class="rounded border border-border px-3 py-2 text-body-md tabular-nums">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-label-md text-on-surface">Application Deadline</span>
+                <input type="date" value="2026-12-20" class="rounded border border-border px-3 py-2 text-body-md">
+              </label>
+            </div>
+          </section>
+
+          <!-- Open Positions -->
+          <section class="bg-surface rounded-md border border-border p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between pb-2 border-b border-border">
+              <h2 class="font-title text-title-lg text-on-surface">Open Positions</h2>
+              <button type="button" class="inline-flex items-center gap-1 text-label-lg text-primary hover:underline"><i data-lucide="plus" class="w-4 h-4"></i><span>Add Role</span></button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3 rounded border border-border bg-background flex items-center justify-between"><span class="text-label-lg text-on-surface">Frontend Developer — 1 position</span><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Open</span></div>
+              <div class="p-3 rounded border border-border bg-background flex items-center justify-between"><span class="text-label-lg text-on-surface">Backend Developer — 1 position</span><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Open</span></div>
+              <div class="p-3 rounded border border-border bg-background flex items-center justify-between"><span class="text-label-lg text-on-surface">UI/UX Designer — 1 position</span><span class="px-2 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle text-label-sm">Filled</span></div>
+              <div class="p-3 rounded border border-border bg-background flex items-center justify-between"><span class="text-label-lg text-on-surface">AI/ML Developer — 1 position</span><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Open</span></div>
+            </div>
+          </section>
+
+          <!-- Bottom Actions -->
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+            <button type="button" class="px-gutter-lg py-2.5 rounded border border-border bg-surface text-label-lg text-on-surface hover:bg-surface-subtle">Save as Draft</button>
+            <a href="../project-detail/ProjectDetail.html" class="px-gutter-lg py-2.5 rounded border border-border bg-surface text-label-lg text-primary hover:bg-primary-container">Preview Project</a>
+            <a href="../my-projects/MyProjects.html" class="px-gutter-lg py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover text-label-lg shadow-sm">Publish Project</a>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
